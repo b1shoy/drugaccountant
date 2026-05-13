@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>drug accountant</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/tabler-icons.min.css">
+  <style>
+    :root {
+      --color-background-primary: white;
+      --color-background-secondary: white;
+      --color-background-tertiary: #f5f5f5;
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #666;
+      --color-border-tertiary: rgba(0, 0, 0, 0.1);
+      --color-border-secondary: rgba(0, 0, 0, 0.2);
+      --color-border-primary: rgba(0, 0, 0, 0.4);
+      --color-text-success: #2e7d32;
+      --color-text-danger: #d32f2f;
+      --color-background-info: #e3f2fd;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-background-primary: #1a1a1a;
+        --color-background-secondary: #2a2a2a;
+        --color-background-tertiary: #0f0f0f;
+        --color-text-primary: #e0e0e0;
+        --color-text-secondary: #999;
+        --color-border-tertiary: rgba(255, 255, 255, 0.1);
+        --color-border-secondary: rgba(255, 255, 255, 0.2);
+        --color-border-primary: rgba(255, 255, 255, 0.4);
+        --color-text-success: #66bb6a;
+        --color-text-danger: #ef5350;
+        --color-background-info: #1a237e;
+      }
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
+      background-color: var(--color-background-tertiary, #f5f5f5);
+      color: var(--color-text-primary, #1a1a1a);
+      padding: 1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      color: var(--color-text-primary);
+    }
+    h2 {
+      font-size: 18px;
+      font-weight: 500;
+      margin-top: 1.5rem;
+      margin-bottom: 1rem;
+      color: var(--color-text-primary);
+    }
+    .form-section {
+      background-color: var(--color-background-secondary, white);
+      border: 1px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+      border-radius: var(--border-radius-lg, 12px);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    .form-group {
+      margin-bottom: 1rem;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      color: var(--color-text-primary);
+    }
+    input {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 16px;
+      border: 1px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+      border-radius: var(--border-radius-md, 8px);
+      background-color: var(--color-background-primary, white);
+      color: var(--color-text-primary);
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--color-border-primary, rgba(0,0,0,0.4));
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .number-input-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .number-input-group input {
+      flex: 1;
+      text-align: center;
+    }
+    .number-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      font-size: 18px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--color-border-secondary, rgba(0,0,0,0.2));
+      border-radius: var(--border-radius-md, 8px);
+      background-color: var(--color-background-primary, white);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .number-btn:hover {
+      background-color: var(--color-background-secondary, #f0f0f0);
+    }
+    .number-btn:active {
+      opacity: 0.8;
+    }
+    .days-buttons {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .days-quick-btn {
+      padding: 0.5rem 1rem;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--color-border-secondary, rgba(0,0,0,0.2));
+      border-radius: var(--border-radius-md, 8px);
+      background-color: var(--color-background-primary, white);
+      color: var(--color-text-primary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .days-quick-btn:hover {
+      background-color: var(--color-background-secondary, #f0f0f0);
+      border-color: var(--color-border-primary, rgba(0,0,0,0.4));
+    }
+    .date-input-group {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .date-field {
+      width: 60px;
+      padding: 0.75rem;
+      font-size: 16px;
+      text-align: center;
+      border: 1px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+      border-radius: var(--border-radius-md, 8px);
+      background-color: var(--color-background-primary, white);
+      color: var(--color-text-primary);
+    }
+    .date-field-year {
+      width: 80px;
+    }
+    .date-field:focus {
+      outline: none;
+      border-color: var(--color-border-primary, rgba(0,0,0,0.4));
+    }
+    .date-separator {
+      color: var(--color-text-secondary, #666);
+      font-weight: 500;
+    }
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.5rem;
+      font-size: 16px;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--border-radius-md, 8px);
+      background-color: var(--color-background-secondary, #0066cc);
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    button.secondary {
+      background-color: var(--color-background-secondary, white);
+      color: var(--color-text-primary);
+      border: 1px solid var(--color-border-secondary, rgba(0,0,0,0.2));
+    }
+    button.danger {
+      background-color: var(--color-background-danger, #d32f2f);
+      color: white;
+    }
+    button.primary-action {
+      background-color: #2e7d32;
+      border: 2px solid #1b5e20;
+      color: white;
+    }
+    .form-section > button.primary-action {
+      display: flex;
+      margin: 0 auto;
+    }
+    .medication-card {
+      background-color: var(--color-background-secondary, white);
+      border: 1px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+      border-radius: var(--border-radius-lg, 12px);
+      padding: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .medication-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      margin-bottom: 1rem;
+    }
+    .medication-name {
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .delete-btn {
+      background-color: transparent;
+      color: var(--color-text-danger, #d32f2f);
+      padding: 0.5rem;
+      border: none;
+    }
+    .info-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+    }
+    .info-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .info-label {
+      font-size: 12px;
+      color: var(--color-text-secondary, #666);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.25rem;
+    }
+    .info-value {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+    .status-good {
+      color: var(--color-text-success, #2e7d32);
+    }
+    .status-behind {
+      color: var(--color-text-danger, #d32f2f);
+    }
+    .status-neutral {
+      color: var(--color-text-secondary, #666);
+    }
+    .consumption-section {
+      margin-top: 1rem;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background-color: var(--color-background-secondary, white);
+      border-radius: var(--border-radius-lg, 12px);
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 1.5rem;
+      color: var(--color-text-primary);
+    }
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    .modal-actions button {
+      flex: 1;
+    }
+    .medication-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+    }
+    .medication-actions button {
+      padding: 0.5rem;
+      min-width: 44px;
+      background-color: transparent;
+      border: none;
+      color: var(--color-text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .medication-actions button:hover {
+      opacity: 0.7;
+    }
+    .medication-actions svg {
+      color: var(--color-text-primary);
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+    }
+    .day-checkbox {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--color-border-tertiary, rgba(0,0,0,0.1));
+      border-radius: var(--border-radius-md, 8px);
+      cursor: pointer;
+      font-size: 14px;
+      background-color: var(--color-background-primary, white);
+    }
+    .day-checkbox input {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+    .day-checkbox:has(input:checked) {
+      background-color: var(--color-background-info, #e3f2fd);
+      border-color: var(--color-border-primary, rgba(0,0,0,0.4));
+    }
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--color-text-secondary, #666);
+    }
+    .empty-state i {
+      font-size: 48px;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="text-align: center;">drug accountant</h1>
+  
+  <div class="form-section">
+    <h2>Add medication</h2>
+    <div class="form-group">
+      <label for="medName">Medication name</label>
+      <input type="text" id="medName" placeholder="e.g., Aspirin">
+    </div>
+    <div class="form-group">
+      <label>Date dispensed</label>
+      <div class="date-input-group">
+        <input type="number" id="medDayInput" class="date-field" placeholder="DD" min="1" max="31" maxlength="2">
+        <span class="date-separator">/</span>
+        <input type="number" id="medMonthInput" class="date-field" placeholder="MM" min="1" max="12" maxlength="2">
+        <span class="date-separator">/</span>
+        <input type="number" id="medYearInput" class="date-field date-field-year" placeholder="YYYY" maxlength="4">
+        <input type="hidden" id="medDispensedDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="medQuantity">Quantity dispensed (tablets)</label>
+      <div class="number-input-group">
+        <button class="number-btn" onclick="decrementInput('medQuantity')">−</button>
+        <input type="number" id="medQuantity" placeholder="e.g., 30" min="1" step="1">
+        <button class="number-btn" onclick="incrementInput('medQuantity')">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="medDailyDosage">Daily dosage (tablets)</label>
+      <div class="number-input-group">
+        <button class="number-btn" onclick="decrementInput('medDailyDosage')">−</button>
+        <input type="number" id="medDailyDosage" placeholder="e.g., 1" min="1" step="1">
+        <button class="number-btn" onclick="incrementInput('medDailyDosage')">+</button>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Days of week</label>
+      <div class="days-buttons">
+        <button class="days-quick-btn" onclick="selectWeekdays('.form-section')">Weekdays</button>
+        <button class="days-quick-btn" onclick="selectWeekends('.form-section')">Weekends</button>
+      </div>
+      <div class="days-grid">
+        <label class="day-checkbox"><input type="checkbox" value="1" name="daysOfWeek"> Mon</label>
+        <label class="day-checkbox"><input type="checkbox" value="2" name="daysOfWeek"> Tue</label>
+        <label class="day-checkbox"><input type="checkbox" value="3" name="daysOfWeek"> Wed</label>
+        <label class="day-checkbox"><input type="checkbox" value="4" name="daysOfWeek"> Thu</label>
+        <label class="day-checkbox"><input type="checkbox" value="5" name="daysOfWeek"> Fri</label>
+        <label class="day-checkbox"><input type="checkbox" value="6" name="daysOfWeek"> Sat</label>
+        <label class="day-checkbox"><input type="checkbox" value="0" name="daysOfWeek"> Sun</label>
+      </div>
+    </div>
+    <button class="primary-action" onclick="addMedication()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Add medication
+    </button>
+  </div>
+
+  <div id="medicationsContainer"></div>
+
+  <div id="editModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">Edit medication</div>
+      <div class="form-group">
+        <label for="editMedName">Medication name</label>
+        <input type="text" id="editMedName">
+      </div>
+      <div class="form-group">
+        <label>Date dispensed</label>
+        <div class="date-input-group">
+          <input type="number" id="editMedDayInput" class="date-field" placeholder="DD" min="1" max="31" maxlength="2">
+          <span class="date-separator">/</span>
+          <input type="number" id="editMedMonthInput" class="date-field" placeholder="MM" min="1" max="12" maxlength="2">
+          <span class="date-separator">/</span>
+          <input type="number" id="editMedYearInput" class="date-field date-field-year" placeholder="YYYY" maxlength="4">
+          <input type="hidden" id="editMedDispensedDate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="editMedQuantity">Quantity dispensed (tablets)</label>
+        <div class="number-input-group">
+          <button class="number-btn" onclick="decrementInput('editMedQuantity')">−</button>
+          <input type="number" id="editMedQuantity" min="1" step="1">
+          <button class="number-btn" onclick="incrementInput('editMedQuantity')">+</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="editMedDailyDosage">Daily dosage (tablets)</label>
+        <div class="number-input-group">
+          <button class="number-btn" onclick="decrementInput('editMedDailyDosage')">−</button>
+          <input type="number" id="editMedDailyDosage" min="1" step="1">
+          <button class="number-btn" onclick="incrementInput('editMedDailyDosage')">+</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Days of week</label>
+        <div class="days-buttons">
+          <button class="days-quick-btn" onclick="selectWeekdays('#editModal')">Weekdays</button>
+          <button class="days-quick-btn" onclick="selectWeekends('#editModal')">Weekends</button>
+        </div>
+        <div class="days-grid">
+          <label class="day-checkbox"><input type="checkbox" value="1" name="editDaysOfWeek"> Mon</label>
+          <label class="day-checkbox"><input type="checkbox" value="2" name="editDaysOfWeek"> Tue</label>
+          <label class="day-checkbox"><input type="checkbox" value="3" name="editDaysOfWeek"> Wed</label>
+          <label class="day-checkbox"><input type="checkbox" value="4" name="editDaysOfWeek"> Thu</label>
+          <label class="day-checkbox"><input type="checkbox" value="5" name="editDaysOfWeek"> Fri</label>
+          <label class="day-checkbox"><input type="checkbox" value="6" name="editDaysOfWeek"> Sat</label>
+          <label class="day-checkbox"><input type="checkbox" value="0" name="editDaysOfWeek"> Sun</label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="secondary" onclick="closeEditModal()">Cancel</button>
+        <button class="primary-action" onclick="saveEditedMedication()">Save changes</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'medications';
+    let editingMedicationId = null;
+
+    function handleDateInput(currentFieldId, nextFieldId) {
+      const currentField = document.getElementById(currentFieldId);
+      const nextField = document.getElementById(nextFieldId);
+      
+      if (!nextField) return;
+      
+      const maxLength = currentField.getAttribute('maxlength') || currentField.getAttribute('max').toString().length;
+      
+      if (currentField.value.length >= maxLength) {
+        nextField.focus();
+        nextField.select();
+      }
+    }
+
+    function updateDateFromFields(dayId, monthId, yearId, outputId) {
+      const day = document.getElementById(dayId).value.padStart(2, '0');
+      const month = document.getElementById(monthId).value.padStart(2, '0');
+      const year = document.getElementById(yearId).value;
+      
+      if (day !== '00' && month !== '00' && year.length === 4) {
+        document.getElementById(outputId).value = `${year}-${month}-${day}`;
+      }
+    }
+
+    function setDateFields(dateString, dayId, monthId, yearId) {
+      if (!dateString) return;
+      
+      const [year, month, day] = dateString.split('-');
+      document.getElementById(dayId).value = day.replace(/^0/, '');
+      document.getElementById(monthId).value = month.replace(/^0/, '');
+      document.getElementById(yearId).value = year;
+    }
+
+    function setupDateFieldListeners(dayId, monthId, yearId, outputId) {
+      const dayField = document.getElementById(dayId);
+      const monthField = document.getElementById(monthId);
+      const yearField = document.getElementById(yearId);
+      
+      dayField.addEventListener('input', function() {
+        const val = parseInt(this.value) || 0;
+        if (val > 31) this.value = 31;
+        if (this.value.length >= 2) {
+          handleDateInput(dayId, monthId);
+        }
+        updateDateFromFields(dayId, monthId, yearId, outputId);
+      });
+      
+      monthField.addEventListener('input', function() {
+        if (this.value.length === 1) {
+          const digit = parseInt(this.value);
+          if (digit >= 2 && digit <= 9) {
+            this.value = '0' + digit;
+            handleDateInput(monthId, yearId);
+          }
+        } else if (this.value.length === 2) {
+          const val = parseInt(this.value) || 0;
+          if (val > 12 || val === 0) this.value = 12;
+          else handleDateInput(monthId, yearId);
+        }
+        updateDateFromFields(dayId, monthId, yearId, outputId);
+      });
+      
+      yearField.addEventListener('input', function() {
+        if (this.value.length === 4) {
+          updateDateFromFields(dayId, monthId, yearId, outputId);
+        }
+      });
+    }
+
+    function prefillCurrentYear() {
+      const currentYear = new Date().getFullYear();
+      const medYearInput = document.getElementById('medYearInput');
+      const editMedYearInput = document.getElementById('editMedYearInput');
+      if (medYearInput) medYearInput.value = currentYear;
+      if (editMedYearInput) editMedYearInput.value = currentYear;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      setupDateFieldListeners('medDayInput', 'medMonthInput', 'medYearInput', 'medDispensedDate');
+      setupDateFieldListeners('editMedDayInput', 'editMedMonthInput', 'editMedYearInput', 'editMedDispensedDate');
+      prefillCurrentYear();
+    });
+
+    function incrementInput(inputId) {
+      const input = document.getElementById(inputId);
+      input.value = (parseInt(input.value) || 0) + 1;
+    }
+
+    function decrementInput(inputId) {
+      const input = document.getElementById(inputId);
+      const currentValue = parseInt(input.value) || 0;
+      if (currentValue > 1) {
+        input.value = currentValue - 1;
+      }
+    }
+
+    function selectWeekdays(containerSelector) {
+      const container = document.querySelector(containerSelector);
+      const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        const value = parseInt(cb.value);
+        cb.checked = value >= 1 && value <= 5;
+      });
+    }
+
+    function selectWeekends(containerSelector) {
+      const container = document.querySelector(containerSelector);
+      const checkboxes = container.querySelectorAll('input[type="checkbox"]');
+      checkboxes.forEach(cb => {
+        const value = parseInt(cb.value);
+        cb.checked = value === 0 || value === 6;
+      });
+    }
+
+    function loadMedications() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveMedications(meds) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(meds));
+    }
+
+    function getSelectedDays(containerSelector) {
+      const checkboxes = document.querySelectorAll(`${containerSelector} input[type="checkbox"]:checked`);
+      return Array.from(checkboxes).map(cb => parseInt(cb.value));
+    }
+
+    function setSelectedDays(daysArray, containerSelector) {
+      const checkboxes = document.querySelectorAll(`${containerSelector} input[type="checkbox"]`);
+      checkboxes.forEach(cb => {
+        cb.checked = daysArray.includes(parseInt(cb.value));
+      });
+    }
+
+    function addMedication() {
+      const name = document.getElementById('medName').value.trim();
+      const dispensedDate = document.getElementById('medDispensedDate').value;
+      const quantity = parseInt(document.getElementById('medQuantity').value);
+      const dailyDosage = parseInt(document.getElementById('medDailyDosage').value);
+      const daysOfWeek = getSelectedDays('.form-section');
+
+      if (!name || !dispensedDate || !quantity || !dailyDosage || daysOfWeek.length === 0) {
+        alert('Please fill in all fields and select at least one day');
+        return;
+      }
+
+      const meds = loadMedications();
+      const exists = meds.some(m => m.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        alert('This medication already exists');
+        return;
+      }
+
+      meds.push({
+        id: Date.now(),
+        name,
+        dispensedDate,
+        quantityDispensed: quantity,
+        dailyDosage,
+        daysOfWeek,
+        quantityConsumed: 0
+      });
+
+      saveMedications(meds);
+      document.getElementById('medName').value = '';
+      document.getElementById('medDayInput').value = '';
+      document.getElementById('medMonthInput').value = '';
+      document.getElementById('medYearInput').value = '';
+      document.getElementById('medDispensedDate').value = '';
+      document.getElementById('medQuantity').value = '';
+      document.getElementById('medDailyDosage').value = '';
+      document.querySelectorAll('.form-section input[type="checkbox"]').forEach(cb => cb.checked = false);
+      renderMedications();
+    }
+
+    function openEditModal(id) {
+      const meds = loadMedications();
+      const med = meds.find(m => m.id === id);
+      if (!med) return;
+
+      editingMedicationId = id;
+      document.getElementById('editMedName').value = med.name;
+      setDateFields(med.dispensedDate, 'editMedDayInput', 'editMedMonthInput', 'editMedYearInput');
+      document.getElementById('editMedQuantity').value = med.quantityDispensed;
+      document.getElementById('editMedDailyDosage').value = med.dailyDosage;
+      setSelectedDays(med.daysOfWeek, '#editModal');
+      document.getElementById('editModal').classList.add('active');
+    }
+
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('active');
+      editingMedicationId = null;
+    }
+
+    function saveEditedMedication() {
+      const name = document.getElementById('editMedName').value.trim();
+      const dispensedDate = document.getElementById('editMedDispensedDate').value;
+      const quantity = parseInt(document.getElementById('editMedQuantity').value);
+      const dailyDosage = parseInt(document.getElementById('editMedDailyDosage').value);
+      const daysOfWeek = getSelectedDays('#editModal');
+
+      if (!name || !dispensedDate || !quantity || !dailyDosage || daysOfWeek.length === 0) {
+        alert('Please fill in all fields and select at least one day');
+        return;
+      }
+
+      const meds = loadMedications();
+      const med = meds.find(m => m.id === editingMedicationId);
+      if (!med) return;
+
+      const nameExists = meds.some(m => m.id !== editingMedicationId && m.name.toLowerCase() === name.toLowerCase());
+      if (nameExists) {
+        alert('A medication with this name already exists');
+        return;
+      }
+
+      med.name = name;
+      med.dispensedDate = dispensedDate;
+      med.quantityDispensed = quantity;
+      med.dailyDosage = dailyDosage;
+      med.daysOfWeek = daysOfWeek;
+
+      saveMedications(meds);
+      closeEditModal();
+      renderMedications();
+    }
+
+    function redispenseMedication(id) {
+      const meds = loadMedications();
+      const med = meds.find(m => m.id === id);
+      if (!med) return;
+
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const dd = String(today.getDate()).padStart(2, '0');
+      med.dispensedDate = `${yyyy}-${mm}-${dd}`;
+      med.quantityConsumed = 0;
+
+      saveMedications(meds);
+      renderMedications();
+    }
+
+    function deleteMedication(id) {
+      if (confirm('Delete this medication?')) {
+        let meds = loadMedications();
+        meds = meds.filter(m => m.id !== id);
+        saveMedications(meds);
+        renderMedications();
+      }
+    }
+
+    function updateConsumption(id, consumed) {
+      const meds = loadMedications();
+      const med = meds.find(m => m.id === id);
+      if (med) {
+        med.quantityConsumed = parseInt(consumed) || 0;
+        saveMedications(meds);
+        renderMedications();
+      }
+    }
+
+    function countPrescribedDaysSince(dispensedDate, daysOfWeek) {
+      const startDate = new Date(dispensedDate);
+      const today = new Date();
+      let count = 0;
+      
+      const current = new Date(startDate);
+      while (current <= today) {
+        if (daysOfWeek.includes(current.getDay())) {
+          count++;
+        }
+        current.setDate(current.getDate() + 1);
+      }
+      
+      return count;
+    }
+
+    function calculateNextDispenseDate(dispensedDate, quantityDispensed, dailyDosage, daysOfWeek) {
+      const dosesNeeded = quantityDispensed / dailyDosage;
+      let count = 0;
+      let daysRequired = 0;
+      const current = new Date(dispensedDate);
+      
+      while (count < dosesNeeded) {
+        if (daysOfWeek.includes(current.getDay())) {
+          count++;
+        }
+        if (count < dosesNeeded) {
+          current.setDate(current.getDate() + 1);
+        }
+        daysRequired++;
+      }
+      
+      return current;
+    }
+
+    function calculateCalculatedRemainder(dispensedDate, quantityDispensed, dailyDosage, daysOfWeek) {
+      const prescribedDaysSince = countPrescribedDaysSince(dispensedDate, daysOfWeek);
+      const expectedConsumption = prescribedDaysSince * dailyDosage;
+      return quantityDispensed - expectedConsumption;
+    }
+
+    function calculateActualRemainder(quantityDispensed, quantityConsumed) {
+      return quantityDispensed - quantityConsumed;
+    }
+
+    function formatDate(dateStr) {
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-AU', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function getDayLabel(dayNum) {
+      const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      return days[dayNum];
+    }
+
+    function renderMedications() {
+      const container = document.getElementById('medicationsContainer');
+      const meds = loadMedications();
+
+      if (meds.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity: 0.5; margin: 0 auto 1rem;">
+              <path d="M11 15h2v2h-2zm0-8h2v6h-2zm1-7a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"></path>
+              <ellipse cx="12" cy="7" rx="2" ry="3"></ellipse>
+            </svg>
+            <p>No medications added yet</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = meds.map(med => {
+        const nextDate = calculateNextDispenseDate(med.dispensedDate, med.quantityDispensed, med.dailyDosage, med.daysOfWeek);
+        const daysUntilNext = Math.ceil((nextDate - new Date()) / (1000 * 60 * 60 * 24));
+        const calculatedRemainder = calculateCalculatedRemainder(med.dispensedDate, med.quantityDispensed, med.dailyDosage, med.daysOfWeek);
+        const actualRemainder = calculateActualRemainder(med.quantityDispensed, med.quantityConsumed);
+        
+        const remainderColor = actualRemainder >= calculatedRemainder ? 'status-good' : 'status-behind';
+        const dayLabels = med.daysOfWeek.map(d => getDayLabel(d)).join(', ');
+
+        return `
+          <div class="medication-card">
+            <div class="medication-header">
+              <div class="medication-name">${med.name}</div>
+              <div class="medication-actions">
+                <button onclick="redispenseMedication(${med.id})" aria-label="Redispensed" title="Redispensed today">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 4v6h-6"></path>
+                    <path d="M1 20v-6h6"></path>
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                  </svg>
+                </button>
+                <button onclick="openEditModal(${med.id})" aria-label="Edit medication">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button onclick="deleteMedication(${med.id})" aria-label="Delete medication">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    <line x1="10" y1="11" x2="10" y2="17"></line>
+                    <line x1="14" y1="11" x2="14" y2="17"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-label">Date dispensed</span>
+                <span class="info-value">${formatDate(med.dispensedDate)}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Quantity dispensed</span>
+                <span class="info-value">${med.quantityDispensed} tablets</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-label">Daily dosage</span>
+                <span class="info-value">${med.dailyDosage} tablets</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Days of week</span>
+                <span class="info-value">${dayLabels}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-label">Next dispensing date</span>
+                <span class="info-value">${formatDate(nextDate)}</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Days until dispensing</span>
+                <span class="info-value">${daysUntilNext > 0 ? daysUntilNext : 'Due'}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <div class="info-item">
+                <span class="info-label">Calculated remainder</span>
+                <span class="info-value">${Math.round(calculatedRemainder)} tablets</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">Actual remainder</span>
+                <span class="info-value ${remainderColor}">${actualRemainder} tablets</span>
+              </div>
+            </div>
+            <div class="consumption-section">
+              <label for="consumed-${med.id}">Quantity consumed (tablets)</label>
+              <div class="number-input-group">
+                <button class="number-btn" onclick="updateConsumption(${med.id}, (parseInt(document.getElementById('consumed-${med.id}').value) || 0) - 1)">−</button>
+                <input type="number" id="consumed-${med.id}" value="${med.quantityConsumed}" min="0" step="1" onchange="updateConsumption(${med.id}, this.value)">
+                <button class="number-btn" onclick="updateConsumption(${med.id}, (parseInt(document.getElementById('consumed-${med.id}').value) || 0) + 1)">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderMedications);
+    document.getElementById('editModal').addEventListener('click', function(e) {
+      if (e.target === this) closeEditModal();
+    });
+  </script>
+</body>
+</html>
